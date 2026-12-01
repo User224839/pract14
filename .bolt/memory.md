@@ -19,21 +19,22 @@
 
 ## Decisions, constraints & rationale
 
-- Implemented in Python 3.11 using only the standard library (no pip dependencies) — chosen because Python was available and keeps setup trivial.
+- Implemented in Python 3.11 using only the standard library (no pip dependencies).
 - File set: `README.md`, `.gitignore`, `room_checker.py`, `tests/test_room_checker.py`.
 - Time is represented as integer minutes (start_minute, duration), not datetime objects.
-- Rules implemented as AC1–AC5:
+- Rules implemented as AC1–AC6:
   - AC1: start_minute > 0.
-  - AC2: duration > 0 and <= 120; duration > 120 returns generic `"Invalid duration."` (planned for refinement next step).
+  - AC2: duration > 0 and <= 120; duration > 120 returns message with dynamic excess feedback.
   - AC3: reject overlapping bookings on same room; adjacent bookings (end == next start) allowed.
   - AC4: reject blocked rooms.
   - AC5: never mutate the bookings list (enforced/tested).
-  - AC6: reserved for future duration-message improvement; not yet specified.
+  - AC6: duration-message refinement now implemented — over-120 returns `"Invalid duration (N min): bookings cannot exceed 120 minutes. Please reduce duration by X minute(s)."` where X = N − 120; 0 or negative duration still returns `"Invalid duration."`.
 - Blocked rooms: R102 ("Lab 102") is blocked in seed data.
-- Testing: 9 baseline unit tests using `unittest`; all passing. Covers valid 120-min booking, zero/negative start, zero/over-120 duration, overlap, adjacency, blocked room, and bookings immutability.
+- Booking approval decisions, fictional rooms, and existing booking records are frozen — do not modify.
+- Testing: 9 baseline unit tests using `unittest`; 8 currently pass. One test (`test_duration_over_120_rejected_with_generic_message`) fails because it still asserts the old generic message; test file intentionally not edited per user constraint.
 
 ## Open questions & assumptions
 
-- AC6 remains undefined by the user; currently documented as reserved for duration-message refinement.
+- One failing test expects the previous generic over-120 message; user has not yet authorized editing the test file. Awaiting decision on whether to update that test to assert the new AC6 message.
 - Web UI is a single-file stdlib server; no routing framework or persistent storage assumed.
 - All data is in-memory and resets on restart; no database or persistence layer.

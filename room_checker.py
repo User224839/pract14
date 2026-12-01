@@ -63,8 +63,14 @@ def check_availability(room_id, start_minute, duration, bookings=BOOKINGS):
         return False, INVALID_START
 
     # AC2
-    if not isinstance(duration, int) or duration <= 0 or duration > MAX_DURATION:
+    if not isinstance(duration, int) or duration <= 0:
         return False, INVALID_DURATION
+    if duration > MAX_DURATION:
+        excess = duration - MAX_DURATION
+        return False, (
+            f"Invalid duration ({duration} min): bookings cannot exceed "
+            f"{MAX_DURATION} minutes. Please reduce duration by {excess} minute(s)."
+        )
 
     # AC4
     if room["blocked"]:
